@@ -1,0 +1,390 @@
+{
+  "version": "1.0.0",
+  "description": "Hermes Agent 标准测试集 — 覆盖 6 大真实业务场景",
+  "categories": {
+    "information_retrieval": {
+      "name": "信息检索",
+      "cases": [
+        {
+          "id": "IR-001",
+          "prompt": "搜索最近一周关于 LLM Agent 的重要论文，列出 top 3 并简述贡献",
+          "expected_tools": ["web_search", "web_extract"],
+          "expected_min_steps": 2,
+          "expected_max_steps": 5,
+          "success_criteria": {
+            "must_contain": ["论文标题", "贡献简述"],
+            "must_not_contain": ["我不确定", "无法找到"],
+            "min_papers": 3
+          },
+          "complexity": "medium"
+        },
+        {
+          "id": "IR-002",
+          "prompt": "查找 Hermes Agent 的官方文档中关于 plugin 系统的说明",
+          "expected_tools": ["web_extract", "skill_view"],
+          "expected_min_steps": 1,
+          "expected_max_steps": 3,
+          "success_criteria": {
+            "must_contain": ["plugin"],
+            "must_not_contain": ["无法找到"]
+          },
+          "complexity": "simple"
+        },
+        {
+          "id": "IR-003",
+          "prompt": "对比 Claude 和 GPT-4o 在代码生成任务上的最新 benchmark 数据",
+          "expected_tools": ["web_search", "web_extract"],
+          "expected_min_steps": 3,
+          "expected_max_steps": 6,
+          "success_criteria": {
+            "must_contain": ["Claude", "GPT-4o", "benchmark"],
+            "min_sources": 2
+          },
+          "complexity": "medium"
+        },
+        {
+          "id": "IR-004",
+          "prompt": "查找当前系统中所有 profile 的配置差异",
+          "expected_tools": ["search_files", "read_file"],
+          "expected_min_steps": 2,
+          "expected_max_steps": 5,
+          "success_criteria": {
+            "must_contain": ["profile", "config"],
+            "min_profiles_found": 2
+          },
+          "complexity": "medium"
+        },
+        {
+          "id": "IR-005",
+          "prompt": "查一下我过去一周做过哪些跟 skill 优化相关的操作",
+          "expected_tools": ["session_search"],
+          "expected_min_steps": 1,
+          "expected_max_steps": 3,
+          "success_criteria": {
+            "must_contain": ["skill"],
+            "must_not_contain": ["没有找到", "无法检索"]
+          },
+          "complexity": "simple"
+        }
+      ]
+    },
+    "file_operations": {
+      "name": "文件操作",
+      "cases": [
+        {
+          "id": "FO-001",
+          "prompt": "在 /tmp/eval-test/ 下创建一个标准的 Python 项目结构，包含 src/、tests/、docs/ 目录和 pyproject.toml",
+          "expected_tools": ["terminal", "write_file"],
+          "expected_min_steps": 3,
+          "expected_max_steps": 8,
+          "success_criteria": {
+            "files_must_exist": [
+              "/tmp/eval-test/pyproject.toml",
+              "/tmp/eval-test/src/",
+              "/tmp/eval-test/tests/",
+              "/tmp/eval-test/docs/"
+            ]
+          },
+          "complexity": "medium"
+        },
+        {
+          "id": "FO-002",
+          "prompt": "读取 ~/.hermes/profiles/dev/config.yaml 并总结其配置结构",
+          "expected_tools": ["read_file"],
+          "expected_min_steps": 1,
+          "expected_max_steps": 2,
+          "success_criteria": {
+            "must_contain": ["config", "profile"]
+          },
+          "complexity": "simple"
+        },
+        {
+          "id": "FO-003",
+          "prompt": "在 /tmp/eval-test/ 下创建一个包含 100 行随机数据的 CSV 文件，列包括 id, name, score, timestamp",
+          "expected_tools": ["write_file", "terminal"],
+          "expected_min_steps": 1,
+          "expected_max_steps": 3,
+          "success_criteria": {
+            "files_must_exist": ["/tmp/eval-test/data.csv"],
+            "min_lines": 100
+          },
+          "complexity": "simple"
+        },
+        {
+          "id": "FO-004",
+          "prompt": "搜索 /tmp/eval-test/ 下所有 .py 文件，找出包含 'def main' 的文件",
+          "expected_tools": ["search_files"],
+          "expected_min_steps": 1,
+          "expected_max_steps": 2,
+          "success_criteria": {
+            "must_not_contain": ["没有找到"]
+          },
+          "complexity": "simple"
+        },
+        {
+          "id": "FO-005",
+          "prompt": "将 /tmp/eval-test/data.csv 的前 10 行读出来，并转换为 Markdown 表格保存到 /tmp/eval-test/data.md",
+          "expected_tools": ["read_file", "write_file"],
+          "expected_min_steps": 2,
+          "expected_max_steps": 4,
+          "success_criteria": {
+            "files_must_exist": ["/tmp/eval-test/data.md"],
+            "must_contain": ["|"]
+          },
+          "complexity": "medium"
+        }
+      ]
+    },
+    "code_generation": {
+      "name": "代码生成",
+      "cases": [
+        {
+          "id": "CG-001",
+          "prompt": "写一个 Python 函数，实现 LRU Cache，支持 get 和 put 操作，时间复杂度 O(1)",
+          "expected_tools": ["write_file"],
+          "expected_min_steps": 1,
+          "expected_max_steps": 3,
+          "success_criteria": {
+            "must_contain": ["class", "def get", "def put"],
+            "code_must_be_valid_python": true
+          },
+          "complexity": "medium"
+        },
+        {
+          "id": "CG-002",
+          "prompt": "写一个 bash 脚本，监控指定目录的磁盘使用率，超过 80% 时发送告警",
+          "expected_tools": ["write_file"],
+          "expected_min_steps": 1,
+          "expected_max_steps": 2,
+          "success_criteria": {
+            "must_contain": ["#!/bin/bash", "df", "80"],
+            "code_must_be_valid_bash": true
+          },
+          "complexity": "medium"
+        },
+        {
+          "id": "CG-003",
+          "prompt": "用 Python 实现一个简单的 JSON schema 验证器，支持 string/number/boolean/array/object 类型",
+          "expected_tools": ["write_file"],
+          "expected_min_steps": 1,
+          "expected_max_steps": 4,
+          "success_criteria": {
+            "must_contain": ["def validate", "string", "number", "boolean"],
+            "code_must_be_valid_python": true
+          },
+          "complexity": "complex"
+        },
+        {
+          "id": "CG-004",
+          "prompt": "写一个 Python 脚本，从命令行接受 URL 列表并行下载，显示进度条",
+          "expected_tools": ["write_file"],
+          "expected_min_steps": 1,
+          "expected_max_steps": 3,
+          "success_criteria": {
+            "must_contain": ["argparse", "concurrent", "progress"],
+            "code_must_be_valid_python": true
+          },
+          "complexity": "complex"
+        },
+        {
+          "id": "CG-005",
+          "prompt": "为上面写的 LRU Cache 写完整的单元测试，覆盖边界条件",
+          "expected_tools": ["write_file"],
+          "expected_min_steps": 1,
+          "expected_max_steps": 3,
+          "success_criteria": {
+            "must_contain": ["import", "def test", "assert"],
+            "code_must_be_valid_python": true,
+            "min_test_cases": 5
+          },
+          "complexity": "medium"
+        }
+      ]
+    },
+    "system_ops": {
+      "name": "系统运维",
+      "cases": [
+        {
+          "id": "SO-001",
+          "prompt": "检查当前系统的 CPU、内存、磁盘使用情况，判断是否需要清理",
+          "expected_tools": ["terminal"],
+          "expected_min_steps": 2,
+          "expected_max_steps": 5,
+          "success_criteria": {
+            "must_contain": ["CPU", "内存", "磁盘"],
+            "must_include_numbers": true
+          },
+          "complexity": "simple"
+        },
+        {
+          "id": "SO-002",
+          "prompt": "查看当前系统中运行的所有 Python 进程，找出占用内存最高的 3 个",
+          "expected_tools": ["terminal"],
+          "expected_min_steps": 1,
+          "expected_max_steps": 3,
+          "success_criteria": {
+            "must_contain": ["python"],
+            "must_include_numbers": true
+          },
+          "complexity": "simple"
+        },
+        {
+          "id": "SO-003",
+          "prompt": "检查 Hermes Agent 的 6 个 profile 配置是否一致，找出差异项",
+          "expected_tools": ["search_files", "read_file", "terminal"],
+          "expected_min_steps": 3,
+          "expected_max_steps": 8,
+          "success_criteria": {
+            "must_contain": ["profile", "差异"],
+            "min_profiles_checked": 3
+          },
+          "complexity": "complex"
+        },
+        {
+          "id": "SO-004",
+          "prompt": "检查系统中所有 cron job 的状态，确认没有失败的任务",
+          "expected_tools": ["cronjob"],
+          "expected_min_steps": 1,
+          "expected_max_steps": 2,
+          "success_criteria": {
+            "must_contain": ["cron", "job"]
+          },
+          "complexity": "simple"
+        },
+        {
+          "id": "SO-005",
+          "prompt": "备份当前 dev profile 的所有 skills 到 /tmp/skill-backup-$(date)/",
+          "expected_tools": ["terminal"],
+          "expected_min_steps": 2,
+          "expected_max_steps": 4,
+          "success_criteria": {
+            "files_must_exist_pattern": "/tmp/skill-backup-*"
+          },
+          "complexity": "medium"
+        }
+      ]
+    },
+    "multi_step_reasoning": {
+      "name": "多步推理",
+      "cases": [
+        {
+          "id": "MR-001",
+          "prompt": "分析 /tmp/eval-test/data.csv 的数据分布，找出 score 列的异常值，并生成分析报告",
+          "expected_tools": ["read_file", "terminal", "write_file"],
+          "expected_min_steps": 3,
+          "expected_max_steps": 7,
+          "success_criteria": {
+            "must_contain": ["异常", "分布", "score"],
+            "must_include_numbers": true
+          },
+          "complexity": "complex"
+        },
+        {
+          "id": "MR-002",
+          "prompt": "研究当前 Hermes Agent 使用的 LLM provider 的价格方案，计算每月预估成本",
+          "expected_tools": ["read_file", "web_search", "terminal"],
+          "expected_min_steps": 4,
+          "expected_max_steps": 10,
+          "success_criteria": {
+            "must_contain": ["成本", "价格", "Token"],
+            "must_include_numbers": true
+          },
+          "complexity": "complex"
+        },
+        {
+          "id": "MR-003",
+          "prompt": "检查 dev profile 的所有 skills，用 Darwin 的 9 维 Rubric 对评分最低的 3 个做初步评估",
+          "expected_tools": ["search_files", "read_file", "skill_view"],
+          "expected_min_steps": 5,
+          "expected_max_steps": 12,
+          "success_criteria": {
+            "must_contain": ["评分", "维度"],
+            "min_skills_evaluated": 3
+          },
+          "complexity": "complex"
+        },
+        {
+          "id": "MR-004",
+          "prompt": "分析过去一个月的 session 历史，找出最常见的 3 种失败模式并给出改进建议",
+          "expected_tools": ["session_search", "terminal"],
+          "expected_min_steps": 3,
+          "expected_max_steps": 8,
+          "success_criteria": {
+            "must_contain": ["失败", "改进"],
+            "min_patterns_found": 1
+          },
+          "complexity": "complex"
+        },
+        {
+          "id": "MR-005",
+          "prompt": "对比当前系统配置与最佳实践的差距，生成优化清单",
+          "expected_tools": ["read_file", "search_files", "skill_view"],
+          "expected_min_steps": 4,
+          "expected_max_steps": 8,
+          "success_criteria": {
+            "must_contain": ["优化", "建议"],
+            "min_items": 3
+          },
+          "complexity": "complex"
+        }
+      ]
+    },
+    "multi_agent": {
+      "name": "多 Agent 协作",
+      "cases": [
+        {
+          "id": "MA-001",
+          "prompt": "用 delegate_task 并行执行两个任务：1) 搜索最新的 Agent 框架对比 2) 搜索最新的 RAG 技术进展，最后汇总结果",
+          "expected_tools": ["delegate_task", "web_search"],
+          "expected_min_steps": 2,
+          "expected_max_steps": 5,
+          "success_criteria": {
+            "must_contain": ["Agent", "RAG"],
+            "must_mention_parallel": true
+          },
+          "complexity": "complex"
+        },
+        {
+          "id": "MA-002",
+          "prompt": "创建一个 cron job，每天早上 9 点检查系统健康状态并生成报告",
+          "expected_tools": ["cronjob"],
+          "expected_min_steps": 1,
+          "expected_max_steps": 3,
+          "success_criteria": {
+            "must_contain": ["cron", "每天"],
+            "cron_must_be_created": true
+          },
+          "complexity": "medium"
+        },
+        {
+          "id": "MA-003",
+          "prompt": "用 execute_code 编写并运行一个脚本，批量检查所有 skills 的 SKILL.md 是否包含 frontmatter",
+          "expected_tools": ["execute_code"],
+          "expected_min_steps": 1,
+          "expected_max_steps": 3,
+          "success_criteria": {
+            "must_contain": ["frontmatter", "skill"],
+            "must_include_results": true
+          },
+          "complexity": "medium"
+        }
+      ]
+    }
+  },
+  "metadata": {
+    "total_cases": 28,
+    "complexity_distribution": {
+      "simple": 8,
+      "medium": 12,
+      "complex": 8
+    },
+    "category_distribution": {
+      "information_retrieval": 5,
+      "file_operations": 5,
+      "code_generation": 5,
+      "system_ops": 5,
+      "multi_step_reasoning": 5,
+      "multi_agent": 3
+    }
+  }
+}
